@@ -47,7 +47,7 @@ input, textarea {
 <h2>Login Admin</h2>
 <input id="email" type="email" placeholder="Email admin">
 <input id="password" type="password" placeholder="Password">
-<button onclick="masuk()">Login</button>
+<button type="button" id="tombolLogin" onclick="masuk()">Login</button>
 </div>
 
 <div id="menuAdmin">
@@ -76,18 +76,44 @@ const db = window.supabase.createClient(
     "sb_publishable_Lj8YlwrE3FyokXVPg9yOKQ_HRX_7uEI"
 );
 
-async function masuk() {
-    const {error} = await db.auth.signInWithPassword({
-        email: document.getElementById("email").value,
-        password: document.getElementById("password").value
-    });
 
-    if (error) {
-        alert(error.message);
+async function masuk() {
+    const tombol = document.getElementById("tombolLogin");
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    if (!email || !password) {
+        alert("Masukkan email dan password terlebih dahulu!");
         return;
     }
 
-    cekLogin();
+    tombol.disabled = true;
+    tombol.textContent = "Memeriksa...";
+
+    try {
+        if (!window.supabase) {
+            throw new Error("Library Supabase gagal dimuat. Periksa koneksi internet.");
+        }
+
+        const {data, error} = await db.auth.signInWithPassword({
+            email: email,
+            password: password
+        });
+
+        if (error) throw error;
+
+        if (data.session) {
+            document.getElementById("login").style.display = "none";
+            document.getElementById("menuAdmin").style.display = "block";
+            tampilkanProduk();
+            alert("Login berhasil!");
+        }
+    } catch (error) {
+        alert("Login gagal: " + error.message);
+    } finally {
+        tombol.disabled = false;
+        tombol.textContent = "Login";
+    }
 }
 
 async function cekLogin() {
