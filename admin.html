@@ -68,7 +68,37 @@ input, textarea {
 <div id="daftarProduk"></div>
 </div>
 
-<script src="./js/supabase.js"></script>
+
+<div id="errorJS" style="
+display:none;
+background:#ffdddd;
+color:#a00000;
+padding:15px;
+margin:10px;
+border:2px solid red;
+white-space:pre-wrap;
+"></div>
+
+<script>
+function tampilError(pesan) {
+    const kotak = document.getElementById("errorJS");
+    kotak.style.display = "block";
+    kotak.textContent += pesan + "\n";
+}
+
+window.addEventListener("error", function(e) {
+    tampilError("JavaScript Error: " + e.message);
+});
+
+window.addEventListener("unhandledrejection", function(e) {
+    tampilError("Promise Error: " + e.reason);
+});
+</script>
+
+<script src="./js/supabase.js"
+onload="tampilError('File Supabase selesai dimuat.');"
+onerror="tampilError('File Supabase gagal dimuat.')"></script>
+
 
 <script>
 const db = window.supabase.createClient(
