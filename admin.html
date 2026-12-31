@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Zeinshop313</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #fff3e0;
+    text-align: center;
+    margin: 0;
+}
+header {
+    background: #ff9800;
+    color: white;
+    padding: 20px;
+}
+button {
+    background: #ff7900;
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 8px;
+    margin: 8px;
+}
+input, textarea {
+    display: block;
+    width: 85%;
+    padding: 10px;
+    margin: 10px auto;
+}
+#menuAdmin, #formProduk {
+    display: none;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Admin Zeinshop313</h1>
+</header>
+
+<div id="login">
+<h2>Login Admin</h2>
+<input id="email" type="email" placeholder="Email admin">
+<input id="password" type="password" placeholder="Password">
+<button onclick="masuk()">Login</button>
+</div>
+
+<div id="menuAdmin">
+<button onclick="bukaForm()">
+➕ Tambah Barang / Produk Anda
+</button>
+<button onclick="keluar()">Logout</button>
+
+<div id="formProduk">
+<input id="nama" placeholder="Nama produk">
+<input id="harga" type="number" placeholder="Harga">
+<textarea id="deskripsi" placeholder="Deskripsi"></textarea>
+<input id="foto" type="file" accept="image/*">
+<button onclick="simpanProduk()">💾 Simpan Produk</button>
+</div>
+
+<h2>Daftar Produk</h2>
+<div id="daftarProduk"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const db = window.supabase.createClient(
+    "https://cauhaaqyriklxlofqsvc.supabase.co",
+    "sb_publishable_zEWRBwZiW5G-7CDrjfqDPQ_kAtJthh0"
+);
+
+async function masuk() {
+    const {error} = await db.auth.signInWithPassword({
+        email: document.getElementById("email").value,
+        password: document.getElementById("password").value
+    });
+
+    if (error) {
+        alert(error.message);
+        return;
+    }
+
+    cekLogin();
+}
+
+async function cekLogin() {
+    const {data} = await db.auth.getSession();
+
+    if (data.session) {
+        document.getElementById("login").style.display = "none";
+        document.getElementById("menuAdmin").style.display = "block";
+        tampilkanProduk();
+    }
+}
+
+function bukaForm() {
+    document.getElementById("formProduk").style.display = "block";
+}
+
+async function simpanProduk() {
+    let nama = document.getElementById("nama").value;
+    let harga = Number(document.getElementById("harga").value);
+    let deskripsi = document.getElementById("deskripsi").value;
+    let foto = document.getElementById("foto").files[0];
+
+    if (!nama || !harga || !foto) {
+        alert("Isi nama, harga dan pilih foto!");
+        return;
+    }
+
+    let namaFile = Date.now() + "-" +
+        foto.name.replace(/[^a-zA-Z0-9.]/g, "_");
+
+    const {error: uploadError} = await db.storage
+        .from("zeinshop313-images")
+        .upload(namaFile, foto);
+
+    if (uploadError) {
+        alert(uploadError.message);
+        return;
+    }
+
+    const {data: alamat} = db.storage
+        .from("zeinshop313-images")
+        .getPublicUrl(namaFile);
+
+    const {error} = await db.from("produk").insert({
+        nama: nama,
+        harga: harga,
+        deskripsi: deskripsi,
+        foto: alamat.publicUrl
+    });
+
+    if (error) {
+        alert(error.message);
+        return;
+    }
+
+    alert("Produk berhasil ditambahkan!");
+    document.getElementById("formProduk").style.display = "none";
+    tampilkanProduk();
+}
+
+async function tampilkanProduk() {
+    const {data, error} = await db
+        .from("produk")
+        .select("*")
+        .order("id", {ascending: false});
+
+    if (error) {
+        alert(error.message);
+        return;
+    }
+
+    let daftar = document.getElementById("daftarProduk");
+    daftar.innerHTML = "";
+
+    data.forEach(function(p) {
+        let kotak = document.createElement("div");
+
+        if (p.foto) {
+            let img = document.createElement("img");
+            img.src = p.foto;
+            img.width = 150;
+            kotak.appendChild(img);
+        }
+
+        let nama = document.createElement("h3");
+        nama.textContent = p.nama;
+
+        let harga = document.createElement("p");
+        harga.textContent = "Rp " + p.harga;
+
+        let deskripsi = document.createElement("p");
+        deskripsi.textContent = p.deskripsi || "";
+
+        let hapus = document.createElement("button");
+        hapus.textContent = "Hapus Produk";
+        hapus.onclick = function() {
+            hapusProduk(p.id);
+        };
+
+        kotak.append(nama, harga, deskripsi, hapus);
+        daftar.appendChild(kotak);
+    });
+}
+
+async function hapusProduk(id) {
+    if (!confirm("Hapus produk ini?")) return;
+
+    const {error} = await db
+        .from("produk")
+        .delete()
+        .eq("id", id);
+
+    if (error) {
+        alert(error.message);
+    } else {
+        tampilkanProduk();
+    }
+}
+
+async function keluar() {
+    await db.auth.signOut();
+    location.reload();
+}
+
+cekLogin();
+</script>
+
+</body>
+</html>
