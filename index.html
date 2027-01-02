@@ -177,6 +177,58 @@ tampilkanProduk();
     </a>
 
 </section>
+<script src="js/supabase.js"></script>
 
+<script>
+const dbToko = window.supabase.createClient(
+    "https://bngxxcjfgjrefgvcojmw.supabase.co",
+    "sb_publishable_Lj8YlwrE3FyokXVPg9yOKQ_HRX_7uEI"
+);
+
+async function ambilProdukDariDatabase() {
+    const wadah = document.getElementById("produkBaru");
+
+    wadah.innerHTML = "<p>Memuat produk...</p>";
+
+    const { data, error } = await dbToko
+        .from("produk")
+        .select("*")
+        .order("id", { ascending: false });
+
+    if (error) {
+        wadah.textContent = "Gagal memuat produk: " + error.message;
+        return;
+    }
+
+    wadah.innerHTML = "";
+
+    data.forEach(function(p) {
+        const kotak = document.createElement("div");
+        kotak.className = "produk";
+
+        if (p.foto) {
+            const gambar = document.createElement("img");
+            gambar.src = p.foto;
+            gambar.alt = p.nama || "Foto produk";
+            kotak.appendChild(gambar);
+        }
+
+        const nama = document.createElement("h3");
+        nama.textContent = p.nama;
+
+        const harga = document.createElement("p");
+        harga.className = "harga";
+        harga.textContent = "Rp " + p.harga;
+
+        const deskripsi = document.createElement("p");
+        deskripsi.textContent = p.deskripsi || "";
+
+        kotak.append(nama, harga, deskripsi);
+        wadah.appendChild(kotak);
+    });
+}
+
+ambilProdukDariDatabase();
+</script>
 </body>
 </html>
