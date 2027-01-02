@@ -175,7 +175,8 @@ async function simpanProduk() {
         foto.name.replace(/[^a-zA-Z0-9.]/g, "_");
 
     const {error: uploadError} = await db.storage
-        .from("foto-produk")
+        
+.from("zeinshop313-images")
         .upload(namaFile, foto);
 
     if (uploadError) {
@@ -184,7 +185,7 @@ async function simpanProduk() {
     }
 
     const {data: alamat} = db.storage
-        .from("foto-produk")
+        .from("zeinshop313-images")
         .getPublicUrl(namaFile);
 
     const {error} = await db.from("produk").insert({
