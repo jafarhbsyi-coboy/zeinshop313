@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+    <title>Zeinshop313</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #fff3e0;
+        }
+
+        header {
+            background: #ff9800;
+            color: white;
+            text-align: center;
+            padding: 25px;
+        }
+
+        .berjalan {
+            background: #e65100;
+            color: white;
+            overflow: hidden;
+            white-space: nowrap;
+            padding: 15px 0;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .berjalan span {
+            display: inline-block;
+            padding-left: 100%;
+            animation: jalan 15s linear infinite;
+        }
+
+        @keyframes jalan {
+            from {
+                transform: translateX(0);
+            }
+            to {
+                transform: translateX(-100%);
+            }
+        }
+
+        section {
+            padding: 20px;
+            text-align: center;
+        }
+
+        .produk {
+            background: white;
+            padding: 15px;
+            margin: 15px auto;
+            border-radius: 12px;
+            max-width: 300px;
+            box-shadow: 0 2px 8px #ccc;
+        }
+
+        .produk img {
+            width: 100%;
+            border-radius: 10px;
+        }
+
+        .harga {
+            color: #e65100;
+            font-weight: bold;
+        }
+
+        .tombol {
+            display: inline-block;
+            background: #ff9800;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>ZEINSHOP313</h1>
+    <p>Selamat Berbelanja</p>
+</header>
+
+<div class="berjalan">
+    <span>🛍️ SELAMAT DATANG DI ZEINSHOP313 🛍️</span>
+</div>
+
+<section>
+    <h2>Produk Kami</h2>
+<button onclick="tambahProduk()" style="
+background:#ff7900;
+color:white;
+padding:15px;
+border:none;
+border-radius:10px;
+font-size:18px;
+cursor:pointer;">
+➕ Tambah Produk Anda
+</button>
+
+<div id="produkBaru"></div>
+
+<script>
+function tambahProduk() {
+    let nama = prompt("Masukkan nama produk:");
+    if (!nama) return;
+
+    let harga = prompt("Masukkan harga produk:");
+    if (!harga || isNaN(harga)) return;
+
+    let produk = JSON.parse(
+        localStorage.getItem("produkBaru") || "[]"
+    );
+
+    produk.push({nama, harga});
+
+    localStorage.setItem(
+        "produkBaru",
+        JSON.stringify(produk)
+    );
+
+    tampilkanProduk();
+    alert("Produk berhasil ditambahkan!");
+}
+
+function tampilkanProduk() {
+    let produk = JSON.parse(
+        localStorage.getItem("produkBaru") || "[]"
+    );
+
+    let wadah = document.getElementById("produkBaru");
+    wadah.innerHTML = "";
+
+    produk.forEach(function(p) {
+        let kotak = document.createElement("div");
+        kotak.style.padding = "15px";
+        kotak.style.margin = "10px";
+        kotak.style.border = "1px solid orange";
+
+        let nama = document.createElement("h3");
+        nama.textContent = p.nama;
+
+        let harga = document.createElement("p");
+        harga.textContent = "Rp " + p.harga;
+
+        kotak.append(nama, harga);
+        wadah.appendChild(kotak);
+    });
+}
+
+tampilkanProduk();
+</script>
+    <div class="produk">
+        <img src="images/motor1.jpg" alt="Motor">
+        <h3>Motor</h3>
+        <p class="harga">Hubungi Admin</p>
+    </div>
+
+    <div class="produk">
+        <h3>Jam Gentur</h3>
+        <p class="harga">Hubungi Admin</p>
+    </div>
+
+    <div class="produk">
+        <h3>Minyak Wangi</h3>
+        <p class="harga">Hubungi Admin</p>
+    </div>
+
+    <a class="tombol" href="admin.html">
+        Admin
+    </a>
+
+</section>
+
+</body>
+</html>
